@@ -4,10 +4,9 @@
 # a volume by Coolify).
 FROM appsmith/appsmith-ce:v1.98
 
-# The smoke test re-runs this; it must be safe to call twice.
-# Appsmith CE doesn't ship a setup-admin.sh, so we create a no-op
-# that exits cleanly. The initial admin setup happens via the web UI
-# on first visit, which the smoke test's HTTP check already validates.
-RUN printf '#!/bin/sh\n# No-op: Appsmith CE sets up admin via web UI on first visit.\nexit 0\n' > /setup-admin.sh && chmod +x /setup-admin.sh
+# setup-admin.sh auto-claims the super admin via the internal API.
+# Runs as post_deploy hook (Coolify runs it inside the container after each deploy).
+COPY setup-admin.sh /setup-admin.sh
+RUN chmod +x /setup-admin.sh
 
 EXPOSE 80
